@@ -7,6 +7,10 @@ contracts/artifacts/
 contracts/cache/
 contracts/typechain-types/
 
+# Foundry
+contracts/out/
+contracts/cache_forge/
+
 # Next.js
 frontend/.next/
 

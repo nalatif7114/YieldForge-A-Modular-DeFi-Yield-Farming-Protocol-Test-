@@ -34,7 +34,7 @@ graph TD
 - **Backend Core**: PHP 8.2+, Laravel 11 framework, SQLite/PostgreSQL, Redis
 - **Security & Gateway**: JWT (HS256), SIWE (EIP-4361 / EIP-191), HMAC-SHA256 Signatures, Argon2id
 - **Testing**: PHPUnit (104 Unit & Feature Tests, 553 Assertions), Foundry (smoke, fuzz, stateful invariants), Hardhat (27 tests)
-- **Frontend**: Next.js 14, React, TailwindCSS, Viem / Wagmi
+- **Frontend**: React, Vite, TypeScript, TailwindCSS, Viem / Wagmi
 
 ---
 

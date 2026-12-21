@@ -123,8 +123,9 @@ npx hardhat test
 | `test/foundry/YieldForgeSmoke.t.sol` | End-to-end smoke cycle: `stake -> warp -> withdraw`, including balance and `totalStaked` checks. |
 | `test/foundry/YieldForgeFuzz.t.sol` | 5 fuzz tests: stake/partial withdraw, multi-user stake/withdraw, invalid stake/withdraw revert guards, pause/unpause behavior, and token mint/burn. |
 | `test/foundry/YieldForgeInvariant.t.sol` | 4 stateful invariants across 5 actors: `totalStaked == sum(balances)`, contract solvency, ghost accounting consistency, and `totalSupply >= totalStaked`. |
+| `test/foundry/YieldForgeRewards.t.sol` | Continuous staking rewards using the Synthetix-style `rewardPerToken` pattern: proportional multi-user rewards, `getReward`, reward funding guards, and reward duration updates. |
 
-The current contract scope is `YieldForgeToken` (ERC-20) and `YieldForgeStaking` (`stake`, `withdraw`, `pause`, `unpause`). No ERC-4626 vault and no `claim`/reward function are implemented yet.
+The current contract scope is `YieldForgeToken` (ERC-20) and `YieldForgeStaking` (`stake`, `withdraw`, `pause`, `unpause`, and continuous staking rewards via `rewardPerToken`). No ERC-4626 vault is implemented yet.
 
 ---
 

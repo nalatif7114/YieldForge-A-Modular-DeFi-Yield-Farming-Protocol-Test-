@@ -9,7 +9,7 @@ YieldForge is an enterprise-grade, event-driven DeFi Yield Farming & Staking Pro
 
 ---
 
-## 🌟 Architecture Overview
+##  Architecture Overview
 
 ```mermaid
 graph TD
@@ -28,7 +28,7 @@ graph TD
 
 ---
 
-## 🛠️ Technology Stack
+##  Technology Stack
 
 - **Smart Contracts**: Solidity 0.8.24, Foundry, Hardhat, Ethers.js, OpenZeppelin Contracts 5.6.1 (Ethereum Sepolia Testnet)
 - **Backend Core**: PHP 8.2+, Laravel 11 framework, SQLite/PostgreSQL, Redis
@@ -39,6 +39,7 @@ graph TD
 ---
 
 ## ✨ Core Features & Modules
+ main
 
 - **Phase B1 (Foundation)**: Deployed ERC20 YieldForge Token (`YF`) and YieldForgeStaking contracts on Sepolia testnet.
 - **Phase B2 (Blockchain Adapter)**: JSON-RPC `eth_getLogs` client, Keccak-256 topic signature codec, log decoding DTOs.
@@ -50,7 +51,7 @@ graph TD
 
 ---
 
-## 🚀 Quick Start Guide
+##  Quick Start Guide
 
 ### 1. Installation & Environment Setup
 ```bash

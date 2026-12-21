@@ -1,7 +1,17 @@
 import type { NextConfig } from "next";
 
+const backendOrigin =
+  process.env.BACKEND_API_ORIGIN || "http://127.0.0.1:8000";
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  async rewrites() {
+    return [
+      {
+        source: "/api/backend/v1/:path*",
+        destination: `${backendOrigin}/api/v1/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

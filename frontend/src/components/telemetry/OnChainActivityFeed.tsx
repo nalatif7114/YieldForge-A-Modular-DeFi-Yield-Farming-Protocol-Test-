@@ -1,5 +1,3 @@
-"use client";
-
 import { ArrowUpRight, History } from "lucide-react";
 import type { StakingEventItem } from "@/hooks/useStakingEvents";
 import { getExplorerTxUrl } from "@/lib/web3/client";
@@ -11,13 +9,28 @@ interface OnChainActivityFeedProps {
   chainId: number;
 }
 
+const ACTIVITY_EVENTS = new Set(["Staked", "Withdrawn", "RewardPaid"]);
+
+function actionLabel(eventName: StakingEventItem["eventName"]): string {
+  if (eventName === "RewardPaid") return "Claimed Reward";
+  if (eventName === "Staked") return "Staked";
+  if (eventName === "Withdrawn") return "Withdrawn";
+  return eventName;
+}
+
+function actionClass(eventName: StakingEventItem["eventName"]): string {
+  if (eventName === "Staked") return "text-emerald-300";
+  if (eventName === "RewardPaid") return "text-sky-300";
+  return "text-amber-300";
+}
+
 export function OnChainActivityFeed({
   events,
   isLoading,
   chainId,
 }: OnChainActivityFeedProps) {
   const activity = events
-    .filter((event) => event.eventName === "Staked" || event.eventName === "Withdrawn")
+    .filter((event) => ACTIVITY_EVENTS.has(event.eventName))
     .slice(0, 12);
 
   return (
@@ -37,26 +50,21 @@ export function OnChainActivityFeed({
             <History className="w-5 h-5 text-[#D4AF37]/60" aria-hidden="true" />
             <p className="text-xs text-[#A1A1AA]">
               {isLoading
-                ? "Loading on-chain activity…"
-                : "No Staked or Withdrawn transactions found yet."}
+                ? "Loading on-chain activity..."
+                : "No Staked, Withdrawn, or RewardPaid transactions found yet."}
             </p>
           </div>
         ) : (
           activity.map((event) => {
             const explorerUrl = getExplorerTxUrl(chainId, event.transactionHash);
-            const isStaked = event.eventName === "Staked";
             return (
               <div
                 key={event.id}
                 className="p-3 rounded-lg bg-[#111111] border border-[rgba(212,175,55,0.06)] space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2 text-[10px]">
-                  <span
-                    className={`font-bold ${
-                      isStaked ? "text-emerald-300" : "text-amber-300"
-                    }`}
-                  >
-                    {event.eventName}
+                  <span className={`font-bold ${actionClass(event.eventName)}`}>
+                    {actionLabel(event.eventName)}
                   </span>
                   <span className="text-[#A1A1AA]">
                     Block #{event.blockNumber.toLocaleString()}

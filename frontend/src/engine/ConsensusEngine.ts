@@ -1,7 +1,6 @@
 /**
- * ConsensusEngine: Central source of truth for protocol consensus execution.
- * Manages protocol state transitions, validator node topology, event subscription,
- * and event emission for all dashboard components (ConsensusWave, Telemetry, NodeMesh, Packets).
+ * StakingAnimationEngine: decorative state machine that drives the landing
+ * page 3D topology animation. It does not read or represent on-chain state.
  */
 
 export type ConsensusState =
@@ -57,12 +56,12 @@ class ConsensusEngineClass {
   private activeConnections: Array<{ from: number; to: number }> = [];
   private stateLogHistory: Array<{ timestamp: number; state: ConsensusState; message: string }> = [];
 
-  // Topology node definitions
+  // Decorative topology node definitions
   public readonly nodes: NodeStateInfo[] = [
-    { id: 1, label: "Validator Node A (Primary Ingestion)", cx: 40, cy: 50, status: "idle" },
-    { id: 2, label: "Validator Node B (Relay East)", cx: 160, cy: 20, status: "idle" },
-    { id: 3, label: "Validator Node C (Relay West)", cx: 160, cy: 80, status: "idle" },
-    { id: 4, label: "Validator Node D (State Commit Finalizer)", cx: 280, cy: 50, status: "idle" },
+    { id: 1, label: "Node A (Input)", cx: 40, cy: 50, status: "idle" },
+    { id: 2, label: "Node B (Relay East)", cx: 160, cy: 20, status: "idle" },
+    { id: 3, label: "Node C (Relay West)", cx: 160, cy: 80, status: "idle" },
+    { id: 4, label: "Node D (Output)", cx: 280, cy: 50, status: "idle" },
   ];
 
   public readonly connections = [
@@ -73,12 +72,12 @@ class ConsensusEngineClass {
   ];
 
   /**
-   * Subscribe a component or telemetry module to protocol consensus events.
+   * Subscribe a component to animation state events.
    */
   public subscribe(listener: ConsensusListener): () => void {
     this.listeners.add(listener);
     // Send immediate initial state sync
-    listener(this.createEvent("STATE_CHANGED", "Engine connected to subscriber"), this.currentState);
+    listener(this.createEvent("STATE_CHANGED", "Animation engine ready"), this.currentState);
     return () => {
       this.listeners.delete(listener);
     };
@@ -105,12 +104,14 @@ class ConsensusEngineClass {
   }
 
   /**
-   * Main protocol event trigger.
-   * Advances protocol state machine through explicit protocol events.
+   * Triggers the decorative animation sequence.
    */
-  public submitTransaction(type: "staking" | "claiming" | "transfer" = "staking", sender: string = "0x71C...39A"): Promise<void> {
+  public submitTransaction(
+    type: "staking" | "claiming" | "transfer" = "staking",
+    sender: string = "0x71C...39A"
+  ): Promise<void> {
     if (this.currentState !== "IDLE" && this.currentState !== "COMPLETE") {
-      console.warn("ConsensusEngine: Transaction submission ignored, engine is busy processing consensus.");
+      console.warn("StakingAnimationEngine: animation sequence already running.");
       return Promise.resolve();
     }
 
@@ -118,7 +119,7 @@ class ConsensusEngineClass {
       id: `tx_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       type,
       sender,
-      amount: type === "staking" ? "100 YFT" : "12.4 EMERALD",
+      amount: type === "staking" ? "100 YFT" : "12.4 YFT",
       timestamp: Date.now(),
     };
 
@@ -128,16 +129,15 @@ class ConsensusEngineClass {
   }
 
   /**
-   * Internal protocol event driven sequence execution.
-   * State transitions are driven by protocol step events.
+   * Internal animation sequence execution.
    */
   private async executeProtocolSequence(): Promise<void> {
     // 1. TRANSACTION_RECEIVED
-    this.transitionTo("TRANSACTION_RECEIVED", [], [], "RPC payload ingested into mempool.");
+    this.transitionTo("TRANSACTION_RECEIVED", [], [], "Request received by interface.");
     await this.delay(400);
 
     // 2. VALIDATING
-    this.transitionTo("VALIDATING", [1], [], "Primary Validator Node A verifying zero-knowledge state proof.");
+    this.transitionTo("VALIDATING", [1], [], "Preparing request for on-chain submission.");
     await this.delay(500);
 
     // 3. PROPAGATING
@@ -148,7 +148,7 @@ class ConsensusEngineClass {
         { from: 1, to: 2 },
         { from: 1, to: 3 },
       ],
-      "Consensus wave propagating state proof to Validator Nodes B & C."
+      "Routing request through topology nodes."
     );
     await this.delay(500);
 
@@ -160,20 +160,20 @@ class ConsensusEngineClass {
         { from: 2, to: 4 },
         { from: 3, to: 4 },
       ],
-      "BFT Supermajority threshold achieved (4/4 Validator Signatures)."
+      "Topology nodes synchronized."
     );
     await this.delay(500);
 
     // 5. STATE_COMMITTED
-    this.transitionTo("STATE_COMMITTED", [1, 2, 3, 4], [], "Merkle tree state root updated & committed to storage block.");
+    this.transitionTo("STATE_COMMITTED", [1, 2, 3, 4], [], "State update reflected in visualization.");
     await this.delay(600);
 
     // 6. COMPLETE
-    this.transitionTo("COMPLETE", [], [], "Transaction finality confirmed across distributed network.");
+    this.transitionTo("COMPLETE", [], [], "Animation sequence complete.");
     await this.delay(700);
 
     // 7. Reset back to IDLE
-    this.transitionTo("IDLE", [], [], "Consensus Engine returned to standby idle state.");
+    this.transitionTo("IDLE", [], [], "Animation engine returned to standby.");
   }
 
   private transitionTo(
@@ -243,7 +243,7 @@ class ConsensusEngineClass {
       try {
         listener(event, this.currentState);
       } catch (err) {
-        console.error("ConsensusEngine subscriber error:", err);
+        console.error("StakingAnimationEngine subscriber error:", err);
       }
     });
   }

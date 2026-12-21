@@ -1,9 +1,9 @@
 import { createPublicClient, createWalletClient, custom, http, Chain } from "viem";
 import { hardhat, mainnet, sepolia } from "viem/chains";
 
-// Environment variables
-export const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 31337);
-export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "http://127.0.0.1:8545";
+// Environment variables (Vite exposes only VITE_* variables to the client)
+export const CHAIN_ID = Number(import.meta.env.VITE_CHAIN_ID || 31337);
+export const RPC_URL = import.meta.env.VITE_RPC_URL || "http://127.0.0.1:8545";
 
 /**
  * Selects Viem Chain configuration based on target CHAIN_ID environment variable.

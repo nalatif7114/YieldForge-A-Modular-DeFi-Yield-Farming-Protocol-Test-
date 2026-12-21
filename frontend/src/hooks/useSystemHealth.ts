@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api/client";
 import { RPC_URL, publicClient } from "@/lib/web3/client";

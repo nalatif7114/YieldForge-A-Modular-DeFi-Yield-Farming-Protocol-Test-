@@ -1,6 +1,5 @@
-"use client";
-
 import { RefreshCw, Server } from "lucide-react";
+import { formatUnits } from "viem";
 import type { ComponentStatus, SystemHealth } from "@/hooks/useSystemHealth";
 import { shortenHex } from "@/lib/web3/contracts";
 
@@ -10,16 +9,28 @@ interface SystemHealthPanelProps {
   contractAvailable: boolean;
   contractPaused: boolean;
   contractError: string | null;
+  rewardRate: bigint;
+  periodFinish: bigint;
 }
 
 type Tone = "ok" | "warn" | "bad" | "neutral";
 
 function statusTone(status: string): Tone {
   const normalized = status.toLowerCase();
-  if (normalized === "online" || normalized === "healthy" || normalized === "active" || normalized === "ok") {
+  if (
+    normalized === "online" ||
+    normalized === "healthy" ||
+    normalized === "active" ||
+    normalized === "ok"
+  ) {
     return "ok";
   }
-  if (normalized === "syncing" || normalized === "degraded" || normalized === "paused" || normalized === "warning") {
+  if (
+    normalized === "syncing" ||
+    normalized === "degraded" ||
+    normalized === "paused" ||
+    normalized === "warning"
+  ) {
     return "warn";
   }
   if (
@@ -54,7 +65,13 @@ function formatStatus(status: string): string {
 }
 
 function formatComponentStatus(status: ComponentStatus): string {
+  if (status === "offline") return "Disconnected";
   return formatStatus(status);
+}
+
+function formatRate(value: bigint): string {
+  const numeric = Number(formatUnits(value, 18));
+  return numeric.toLocaleString(undefined, { maximumFractionDigits: 8 });
 }
 
 interface HealthRowProps {
@@ -71,7 +88,9 @@ function HealthRow({ label, status, detail, tone }: HealthRowProps) {
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#A1A1AA]">
           {label}
         </span>
-        <span className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold ${toneText(tone)}`}>
+        <span
+          className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold ${toneText(tone)}`}
+        >
           <span className={`w-1.5 h-1.5 rounded-full ${toneDot(tone)}`} />
           {status}
         </span>
@@ -89,9 +108,12 @@ export function SystemHealthPanel({
   contractAvailable,
   contractPaused,
   contractError,
+  rewardRate,
+  periodFinish,
 }: SystemHealthPanelProps) {
   const rpcStatus = health.rpc.status === "online" ? "Online" : "Offline";
-  const backendStatus = health.backend.status === "online" ? "Online" : "Offline";
+  const backendStatus =
+    health.backend.status === "online" ? "Online" : "Disconnected";
 
   const contractStatus = !contractAvailable
     ? "Unavailable"
@@ -99,7 +121,35 @@ export function SystemHealthPanel({
       ? "Paused"
       : "Active";
 
-  const indexerStatus = formatStatus(health.indexer.status);
+  const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
+  const rewardPeriodState = !contractAvailable
+    ? "Unavailable"
+    : periodFinish === 0n
+      ? "Not Started"
+      : periodFinish > nowSeconds
+        ? contractPaused
+          ? "Paused"
+          : "Active"
+        : "Ended";
+
+  const rewardPeriodTone: Tone = !contractAvailable
+    ? "bad"
+    : periodFinish === 0n
+      ? "neutral"
+      : periodFinish > nowSeconds && !contractPaused
+        ? "ok"
+        : "warn";
+
+  const rewardPeriodDetail = !contractAvailable
+    ? contractError ?? "Unable to read the staking reward period."
+    : periodFinish === 0n
+      ? "No reward period has been funded yet."
+      : `periodFinish ${new Date(Number(periodFinish) * 1000).toLocaleString()} · rewardRate ${formatRate(rewardRate)} YFT/s`;
+
+  const indexerStatus =
+    health.indexer.status === "offline"
+      ? "Disconnected"
+      : formatStatus(health.indexer.status);
   const lastIndexed =
     health.indexer.lastIndexedBlock !== null
       ? `#${health.indexer.lastIndexedBlock.toLocaleString()}`
@@ -109,15 +159,19 @@ export function SystemHealthPanel({
       ? `#${health.indexer.headBlock.toLocaleString()}`
       : "—";
 
-  const indexerDetail = health.backend.status === "online"
-    ? `last_indexed_block ${lastIndexed} / head_block ${headBlock} · lag ${
-        health.indexer.syncLag !== null ? health.indexer.syncLag.toLocaleString() : "—"
-      }`
-    : "Backend indexer is offline.";
+  const indexerDetail =
+    health.backend.status === "online"
+      ? `last_indexed_block ${lastIndexed} / head_block ${headBlock} · lag ${
+          health.indexer.syncLag !== null
+            ? health.indexer.syncLag.toLocaleString()
+            : "—"
+        }`
+      : "Backend indexer is disconnected.";
 
-  const rpcDetail = health.rpc.status === "online"
-    ? `block #${health.rpc.blockNumber?.toLocaleString() ?? "—"} · latency ${health.rpc.latencyMs ?? "—"} ms`
-    : health.rpc.error ?? "RPC request failed.";
+  const rpcDetail =
+    health.rpc.status === "online"
+      ? `block #${health.rpc.blockNumber?.toLocaleString() ?? "—"} · latency ${health.rpc.latencyMs ?? "—"} ms`
+      : health.rpc.error ?? "RPC request failed.";
 
   const contractDetail = contractAvailable
     ? `${shortenHex(contractAddress)} · paused() = ${contractPaused ? "true" : "false"}`
@@ -133,7 +187,7 @@ export function SystemHealthPanel({
         <div className="flex items-center gap-2">
           <Server className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
           <span className="text-[#A1A1AA] uppercase tracking-wider">
-            System &amp; Indexer Health
+            Contract &amp; System Health
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -157,12 +211,6 @@ export function SystemHealthPanel({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
         <HealthRow
-          label="RPC"
-          status={rpcStatus}
-          detail={rpcDetail}
-          tone={statusTone(health.rpc.status)}
-        />
-        <HealthRow
           label="Staking Contract"
           status={contractStatus}
           detail={contractDetail}
@@ -173,6 +221,18 @@ export function SystemHealthPanel({
                 : "ok"
               : "bad"
           }
+        />
+        <HealthRow
+          label="Reward Period"
+          status={rewardPeriodState}
+          detail={rewardPeriodDetail}
+          tone={rewardPeriodTone}
+        />
+        <HealthRow
+          label="RPC"
+          status={rpcStatus}
+          detail={rpcDetail}
+          tone={statusTone(health.rpc.status)}
         />
         <HealthRow
           label="Backend API"
@@ -196,7 +256,7 @@ export function SystemHealthPanel({
           detail={
             health.backend.status === "online"
               ? "Reported by backend /monitoring/health (queue component)."
-              : "Backend offline; database health unavailable."
+              : "Backend disconnected; database health unavailable."
           }
           tone={statusTone(health.services.database)}
         />
@@ -206,7 +266,7 @@ export function SystemHealthPanel({
           detail={
             health.backend.status === "online"
               ? "Reported by backend /monitoring/health (cache component)."
-              : "Backend offline; cache health unavailable."
+              : "Backend disconnected; cache health unavailable."
           }
           tone={statusTone(health.services.cache)}
         />

@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { Activity, Database, Layers, Wifi } from "lucide-react";
 import { ConnectButton } from "@/components/ConnectButton";
 import { useWallet } from "@/hooks/useWallet";
@@ -12,12 +10,14 @@ interface NetworkHeaderTelemetryProps {
 }
 
 /**
- * Dashboard header — network, RPC, and indexer telemetry derived from live sources.
+ * Dashboard header — network, chain ID, RPC, and indexer telemetry derived
+ * from live sources.
  */
 export function NetworkHeaderTelemetry({ health }: NetworkHeaderTelemetryProps) {
   const { isConnected, isCorrectNetwork, chainId } = useWallet();
 
-  const activeNetwork = isConnected ? getNetworkLabel(chainId) : "Wallet Not Connected";
+  const activeChainId = isConnected ? chainId : CHAIN_ID;
+  const activeNetwork = getNetworkLabel(activeChainId);
   const targetNetwork = getNetworkLabel(CHAIN_ID);
 
   const rpcOnline = health.rpc.status === "online";
@@ -59,7 +59,7 @@ export function NetworkHeaderTelemetry({ health }: NetworkHeaderTelemetryProps) 
       {/* Brand & Active Network Label */}
       <div className="flex items-center gap-3">
         <Link
-          href="/"
+          to="/"
           className="w-8 h-8 rounded-lg bg-[#161616] border border-[rgba(212,175,55,0.2)] flex items-center justify-center font-mono text-xs font-bold text-[#D4AF37] hover:border-[#D4AF37] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]"
         >
           YF
@@ -67,14 +67,18 @@ export function NetworkHeaderTelemetry({ health }: NetworkHeaderTelemetryProps) 
         <div className="flex items-center gap-2 font-mono text-xs">
           <span className="font-bold text-[#F4F4F4] tracking-tight">YieldForge Platform</span>
           <span
-            title={isConnected ? activeNetwork : `Target network: ${targetNetwork}`}
+            title={
+              isConnected
+                ? `Connected to ${activeNetwork} (chain ID ${activeChainId})`
+                : `Target network: ${targetNetwork} (chain ID ${CHAIN_ID})`
+            }
             className={`text-[10px] px-2.5 py-0.5 rounded-full bg-[#161616] border ${
               isConnected && !isCorrectNetwork
                 ? "text-amber-300 border-amber-500/30"
                 : "text-[#A1A1AA] border-[rgba(212,175,55,0.1)]"
             }`}
           >
-            {activeNetwork}
+            {isConnected ? activeNetwork : `Target: ${targetNetwork}`} · Chain {activeChainId}
           </span>
         </div>
       </div>
@@ -108,7 +112,7 @@ export function NetworkHeaderTelemetry({ health }: NetworkHeaderTelemetryProps) 
           <span>
             Backend:{" "}
             <strong className={backendOnline ? "text-[#F4F4F4]" : "text-red-400"}>
-              {backendOnline ? `Online · lag ${syncLagLabel}` : "Offline"}
+              {backendOnline ? `Online · lag ${syncLagLabel}` : "Disconnected"}
             </strong>
           </span>
         </div>

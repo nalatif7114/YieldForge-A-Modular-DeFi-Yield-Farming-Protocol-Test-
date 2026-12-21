@@ -1,48 +1,46 @@
-"use client";
-
 import { motion } from "framer-motion";
-import { ArrowDown, Wallet, Cpu, ShieldCheck, Gift, RefreshCw } from "lucide-react";
+import { ArrowDown, Wallet, ShieldCheck, Coins, Gift, RefreshCw } from "lucide-react";
 
 const STEPS = [
   {
     num: "01",
     icon: Wallet,
-    title: "Deposit Assets",
+    title: "Connect Wallet",
     description:
-      "Capital enters vault endpoints via gas-optimized, non-custodial smart contracts.",
-    detail: "ERC-4626 Compliant Vault Standards",
+      "Connect a Web3 wallet to read your YFT balance, staking position, and accrued rewards.",
+    detail: "Non-Custodial Wallet",
   },
   {
     num: "02",
-    icon: Cpu,
-    title: "Strategy Engine",
+    icon: ShieldCheck,
+    title: "Approve YFT",
     description:
-      "Smart routing algorithms evaluate liquidity pools and risk metrics for allocation.",
-    detail: "Real-time Risk Parameter Checks",
+      "Grant YieldForgeStaking an ERC-20 allowance so it can transfer your YFT when you stake.",
+    detail: "ERC-20 Allowance",
   },
   {
     num: "03",
-    icon: ShieldCheck,
-    title: "Validators",
+    icon: Coins,
+    title: "Stake YFT",
     description:
-      "Validator network achieves BFT supermajority consensus to confirm state proofs.",
-    detail: "BFT Consensus Verification",
+      "Deposit YFT into YieldForgeStaking and open your staking position on-chain.",
+    detail: "stake(amount)",
   },
   {
     num: "04",
     icon: Gift,
-    title: "Reward Distribution",
+    title: "Accrue Rewards",
     description:
-      "Harvested yield rewards stream into secondary storage vaults for distribution.",
-    detail: "Zero-loss Reward Routing",
+      "Rewards stream continuously while you are staked and the reward period is active.",
+    detail: "earned(address)",
   },
   {
     num: "05",
     icon: RefreshCw,
-    title: "Auto Compounding",
+    title: "Claim / Withdraw",
     description:
-      "Automated execution loops continuously reinvest yields to maximize compounding APY.",
-    detail: "15-minute Automated Rebalance",
+      "Call getReward() to claim accrued YFT rewards or withdraw your staked YFT at any time.",
+    detail: "getReward() / withdraw(amount)",
   },
 ];
 
@@ -50,7 +48,7 @@ export function SectionHowItWorks() {
   return (
     <section className="py-24 px-6 sm:px-10 lg:px-16 border-t border-[rgba(212,175,55,0.08)] bg-[#0B0B0B]">
       <div className="max-w-5xl mx-auto space-y-16">
-        
+
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-4">
           <span className="text-xs font-mono text-[#E7C873] uppercase tracking-widest">
@@ -60,7 +58,7 @@ export function SectionHowItWorks() {
             How YieldForge Works
           </h2>
           <p className="text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-            A deterministic 5-stage lifecycle for institutional yield generation.
+            The five-step YFT staking workflow from wallet connection to reward claim.
           </p>
         </div>
 

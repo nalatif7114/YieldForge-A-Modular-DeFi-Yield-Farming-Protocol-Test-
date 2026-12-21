@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+:root {
+  --font-geist-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-geist-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
 @theme inline {
   --color-background: #080808;
   --color-surface: #111111;
@@ -13,14 +18,21 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 body {
+  margin: 0;
   background: #080808;
   color: #F4F4F4;
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
 }
 
-/* ─── Institutional Gold Design System Utilities ─── */
+/* Institutional Gold Design System Utilities */
 .gold-gradient-text {
   background: linear-gradient(135deg, #F5E6B8 0%, #D4AF37 50%, #E7C873 100%);
   -webkit-background-clip: text;

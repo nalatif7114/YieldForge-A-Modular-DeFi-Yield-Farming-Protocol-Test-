@@ -1,9 +1,8 @@
-"use client";
-
 import { useCallback, useEffect, useState } from "react";
 import { Address } from "viem";
 import { RPC_URL, createBrowserWalletClient, publicClient } from "@/lib/web3/client";
 import {
+  HAS_REWARD_CLAIM,
   STAKING_ADDRESS,
   STAKING_CONTRACT_CONFIG,
   YFT_CONTRACT_CONFIG,
@@ -14,7 +13,7 @@ import { getErrorMessage } from "@/lib/web3/errors";
 type WalletClient = NonNullable<ReturnType<typeof createBrowserWalletClient>>;
 type WriteRequest = Parameters<WalletClient["writeContract"]>[0];
 
-export type StakingTxKind = "approve" | "stake" | "withdraw";
+export type StakingTxKind = "approve" | "stake" | "withdraw" | "claim";
 export type StakingTxStatus = "idle" | "pending" | "success" | "error";
 
 export interface StakingTxState {
@@ -31,6 +30,9 @@ export interface UseStakingReturn {
   stakedBalance: bigint;
   walletBalance: bigint;
   allowance: bigint;
+  earned: bigint;
+  rewardRate: bigint;
+  periodFinish: bigint;
   paused: boolean;
   isLoading: boolean;
   error: string | null;
@@ -39,6 +41,7 @@ export interface UseStakingReturn {
   approve: (amount: bigint) => Promise<void>;
   stake: (amount: bigint) => Promise<void>;
   withdraw: (amount: bigint) => Promise<void>;
+  claim: () => Promise<void>;
   resetTx: () => void;
 }
 
@@ -57,6 +60,9 @@ export function useStaking(account: string | null): UseStakingReturn {
   const [stakedBalance, setStakedBalance] = useState<bigint>(0n);
   const [walletBalance, setWalletBalance] = useState<bigint>(0n);
   const [allowance, setAllowance] = useState<bigint>(0n);
+  const [earned, setEarned] = useState<bigint>(0n);
+  const [rewardRate, setRewardRate] = useState<bigint>(0n);
+  const [periodFinish, setPeriodFinish] = useState<bigint>(0n);
   const [paused, setPaused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,40 +87,70 @@ export function useStaking(account: string | null): UseStakingReturn {
         functionName: "paused",
       }) as Promise<boolean>;
 
+      const rewardRatePromise = publicClient.readContract({
+        ...STAKING_CONTRACT_CONFIG,
+        functionName: "rewardRate",
+      }) as Promise<bigint>;
+
+      const periodFinishPromise = publicClient.readContract({
+        ...STAKING_CONTRACT_CONFIG,
+        functionName: "periodFinish",
+      }) as Promise<bigint>;
+
       const accountAddress = account as Address | null;
 
-      const [nextTotalStaked, nextPaused, nextWalletBalance, nextAllowance, nextStakedBalance] =
-        await Promise.all([
-          totalStakedPromise,
-          pausedPromise,
-          accountAddress
-            ? (publicClient.readContract({
-                ...YFT_CONTRACT_CONFIG,
-                functionName: "balanceOf",
-                args: [accountAddress],
-              }) as Promise<bigint>)
-            : Promise.resolve(0n),
-          accountAddress
-            ? (publicClient.readContract({
-                ...YFT_CONTRACT_CONFIG,
-                functionName: "allowance",
-                args: [accountAddress, STAKING_ADDRESS],
-              }) as Promise<bigint>)
-            : Promise.resolve(0n),
-          accountAddress
-            ? (publicClient.readContract({
-                ...STAKING_CONTRACT_CONFIG,
-                functionName: "balanceOf",
-                args: [accountAddress],
-              }) as Promise<bigint>)
-            : Promise.resolve(0n),
-        ]);
+      const [
+        nextTotalStaked,
+        nextPaused,
+        nextRewardRate,
+        nextPeriodFinish,
+        nextWalletBalance,
+        nextAllowance,
+        nextStakedBalance,
+        nextEarned,
+      ] = await Promise.all([
+        totalStakedPromise,
+        pausedPromise,
+        rewardRatePromise,
+        periodFinishPromise,
+        accountAddress
+          ? (publicClient.readContract({
+              ...YFT_CONTRACT_CONFIG,
+              functionName: "balanceOf",
+              args: [accountAddress],
+            }) as Promise<bigint>)
+          : Promise.resolve(0n),
+        accountAddress
+          ? (publicClient.readContract({
+              ...YFT_CONTRACT_CONFIG,
+              functionName: "allowance",
+              args: [accountAddress, STAKING_ADDRESS],
+            }) as Promise<bigint>)
+          : Promise.resolve(0n),
+        accountAddress
+          ? (publicClient.readContract({
+              ...STAKING_CONTRACT_CONFIG,
+              functionName: "balanceOf",
+              args: [accountAddress],
+            }) as Promise<bigint>)
+          : Promise.resolve(0n),
+        accountAddress
+          ? (publicClient.readContract({
+              ...STAKING_CONTRACT_CONFIG,
+              functionName: "earned",
+              args: [accountAddress],
+            }) as Promise<bigint>)
+          : Promise.resolve(0n),
+      ]);
 
       setTotalStaked(nextTotalStaked);
       setPaused(nextPaused);
+      setRewardRate(nextRewardRate);
+      setPeriodFinish(nextPeriodFinish);
       setWalletBalance(nextWalletBalance);
       setAllowance(nextAllowance);
       setStakedBalance(nextStakedBalance);
+      setEarned(nextEarned);
       setContractAvailable(true);
       setError(null);
     } catch (err) {
@@ -224,6 +260,27 @@ export function useStaking(account: string | null): UseStakingReturn {
     [account, configured, sendTransaction]
   );
 
+  const claim = useCallback(async () => {
+    if (!account || !configured) return;
+    if (!HAS_REWARD_CLAIM) {
+      setTx({
+        kind: "claim",
+        status: "error",
+        hash: null,
+        error: "getReward() is not available in the loaded YieldForgeStaking ABI.",
+      });
+      return;
+    }
+    const accountAddress = account as Address;
+    await sendTransaction("claim", () =>
+      publicClient.simulateContract({
+        ...STAKING_CONTRACT_CONFIG,
+        functionName: "getReward",
+        account: accountAddress,
+      })
+    );
+  }, [account, configured, sendTransaction]);
+
   const resetTx = useCallback(() => {
     setTx(INITIAL_TX);
   }, []);
@@ -235,6 +292,9 @@ export function useStaking(account: string | null): UseStakingReturn {
     stakedBalance,
     walletBalance,
     allowance,
+    earned,
+    rewardRate,
+    periodFinish,
     paused,
     isLoading,
     error,
@@ -243,6 +303,7 @@ export function useStaking(account: string | null): UseStakingReturn {
     approve,
     stake,
     withdraw,
+    claim,
     resetTx,
   };
 }

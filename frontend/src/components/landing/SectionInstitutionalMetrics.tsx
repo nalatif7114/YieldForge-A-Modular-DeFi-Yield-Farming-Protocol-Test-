@@ -1,31 +1,29 @@
-"use client";
-
 import { motion } from "framer-motion";
 
 const METRICS = [
   {
-    label: "Total Value Locked (TVL)",
-    value: "$248.5M+",
-    sub: "Secured in Smart Vaults",
-    trend: "+24.8% YoY",
+    label: "Staking Token",
+    value: "YFT",
+    sub: "YieldForgeToken ERC-20",
+    trend: "18 Decimals",
   },
   {
-    label: "Active Yield Strategies",
-    value: "12",
-    sub: "Automated Allocation Pools",
-    trend: "100% Audited",
+    label: "Reward Model",
+    value: "Continuous",
+    sub: "Synthetix-style accrual",
+    trend: "Per-Second",
   },
   {
-    label: "Processed Transactions",
-    value: "1.2M+",
-    sub: "On-Chain Consensus Proofs",
-    trend: "Zero Failures",
+    label: "Reward Claim",
+    value: "getReward()",
+    sub: "YieldForgeStaking",
+    trend: "On-Chain",
   },
   {
-    label: "Protocol Uptime",
-    value: "99.98%",
-    sub: "Continuous State Availability",
-    trend: "BFT Verified",
+    label: "Emergency Controls",
+    value: "Pausable",
+    sub: "Owner-controlled pause",
+    trend: "Transparent",
   },
 ];
 
@@ -33,17 +31,17 @@ export function SectionInstitutionalMetrics() {
   return (
     <section className="py-24 px-6 sm:px-10 lg:px-16 border-t border-[rgba(212,175,55,0.08)] bg-[#0B0B0B]">
       <div className="max-w-7xl mx-auto space-y-16">
-        
+
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-4">
           <span className="text-xs font-mono text-[#E7C873] uppercase tracking-widest">
-            Institutional Performance
+            Contract Specification
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-[#F4F4F4] tracking-tight">
-            Institutional Metrics
+            Protocol Parameters
           </h2>
           <p className="text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-            Battle-tested infrastructure operating at institutional scale.
+            Core contract capabilities of YieldForgeToken and YieldForgeStaking.
           </p>
         </div>
 
@@ -62,14 +60,14 @@ export function SectionInstitutionalMetrics() {
                 <span className="text-xs font-mono text-[#A1A1AA] uppercase tracking-wider">
                   {m.label}
                 </span>
-                <div className="text-4xl sm:text-5xl font-extrabold font-mono text-[#F4F4F4] gold-gradient-text tracking-tight">
+                <div className="text-3xl sm:text-4xl font-extrabold font-mono text-[#F4F4F4] gold-gradient-text tracking-tight">
                   {m.value}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[rgba(212,175,55,0.06)] flex items-center justify-between text-[11px] font-mono">
+              <div className="pt-4 border-t border-[rgba(212,175,55,0.06)] flex items-center justify-between gap-2 text-[11px] font-mono">
                 <span className="text-[#A1A1AA]">{m.sub}</span>
-                <span className="text-[#E7C873] font-semibold">{m.trend}</span>
+                <span className="text-[#E7C873] font-semibold shrink-0">{m.trend}</span>
               </div>
             </motion.div>
           ))}

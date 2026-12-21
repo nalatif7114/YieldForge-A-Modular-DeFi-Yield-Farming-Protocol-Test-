@@ -3,8 +3,8 @@ import stakingArtifact from "@/contracts/YieldForgeStaking.json";
 import { formatUnits, parseAbi, parseUnits, Address, isAddress } from "viem";
 
 // Fallback to deployed contract address artifact if env is empty
-export const TOKEN_ADDRESS = (process.env.NEXT_PUBLIC_TOKEN_ADDRESS || tokenArtifact.address) as Address;
-export const STAKING_ADDRESS = (process.env.NEXT_PUBLIC_STAKING_ADDRESS || stakingArtifact.address) as Address;
+export const TOKEN_ADDRESS = (import.meta.env.VITE_TOKEN_ADDRESS || tokenArtifact.address) as Address;
+export const STAKING_ADDRESS = (import.meta.env.VITE_STAKING_ADDRESS || stakingArtifact.address) as Address;
 
 export const TOKEN_ABI = tokenArtifact.abi;
 export const STAKING_ABI = stakingArtifact.abi;
@@ -17,6 +17,8 @@ export const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000" as cons
 export const STAKING_EVENT_ABI = parseAbi([
   "event Staked(address indexed user, uint256 amount)",
   "event Withdrawn(address indexed user, uint256 amount)",
+  "event RewardAdded(uint256 reward, uint256 rewardRate, uint256 periodFinish)",
+  "event RewardPaid(address indexed user, uint256 reward)",
   "event Paused(address account)",
   "event Unpaused(address account)",
 ]);
@@ -56,8 +58,8 @@ export function hasAbiFunction(abi: readonly unknown[], name: string): boolean {
 }
 
 /**
- * True when the frontend artifact ABI exposes getReward().
- * The current deployed ABI does not, so the dashboard keeps the claim action disabled.
+ * True when the loaded YieldForgeStaking artifact ABI exposes getReward().
+ * The dashboard gates the Claim Reward action on this check.
  */
 export const HAS_REWARD_CLAIM = hasAbiFunction(STAKING_ABI, "getReward");
 

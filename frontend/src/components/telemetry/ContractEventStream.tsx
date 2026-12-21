@@ -1,5 +1,3 @@
-"use client";
-
 import { Activity } from "lucide-react";
 import type { StakingEventItem, StakingEventSource } from "@/hooks/useStakingEvents";
 import { shortenHex } from "@/lib/web3/contracts";
@@ -14,6 +12,8 @@ interface ContractEventStreamProps {
 const EVENT_BADGE: Record<string, string> = {
   Staked: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
   Withdrawn: "bg-amber-500/10 text-amber-300 border-amber-500/25",
+  RewardAdded: "bg-[#D4AF37]/10 text-[#E7C873] border-[rgba(212,175,55,0.25)]",
+  RewardPaid: "bg-sky-500/10 text-sky-300 border-sky-500/25",
   Paused: "bg-red-500/10 text-red-300 border-red-500/25",
   Unpaused: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
 };
@@ -29,6 +29,15 @@ function eventDetail(event: StakingEventItem): string {
     const user = event.user ? shortenHex(event.user) : "unknown wallet";
     const amount = event.amountLabel ? `${event.amountLabel} YFT` : "amount unavailable";
     return `${user} · ${amount}`;
+  }
+  if (event.eventName === "RewardPaid") {
+    const user = event.user ? shortenHex(event.user) : "unknown wallet";
+    const amount = event.amountLabel ? `${event.amountLabel} YFT` : "amount unavailable";
+    return `${user} · ${amount} reward paid`;
+  }
+  if (event.eventName === "RewardAdded") {
+    const amount = event.amountLabel ? `${event.amountLabel} YFT` : "amount unavailable";
+    return event.meta ? `${amount} funded · ${event.meta}` : `${amount} reward funded`;
   }
   return event.user ? `account ${shortenHex(event.user)}` : "contract state change";
 }
@@ -64,8 +73,8 @@ export function ContractEventStream({
             <Activity className="w-5 h-5 text-[#D4AF37]/60" aria-hidden="true" />
             <p className="text-xs text-[#A1A1AA]">
               {isLoading
-                ? "Loading contract events…"
-                : "No Staked, Withdrawn, Paused, or Unpaused events found yet."}
+                ? "Loading contract events..."
+                : "No Staked, Withdrawn, RewardAdded, RewardPaid, Paused, or Unpaused events found yet."}
             </p>
             {error && !isLoading && (
               <p className="text-[10px] text-red-400 leading-relaxed">{error}</p>
@@ -106,8 +115,8 @@ export function ContractEventStream({
       </div>
 
       <div className="flex items-center justify-between text-[10px] font-mono text-[#A1A1AA]">
-        <span>Events: Staked / Withdrawn / Paused / Unpaused</span>
-        <span>{isLoading ? "Refreshing…" : "Auto-refresh 15s"}</span>
+        <span>Events: Staked / Withdrawn / RewardAdded / RewardPaid / Paused / Unpaused</span>
+        <span>{isLoading ? "Refreshing..." : "Auto-refresh 15s"}</span>
       </div>
     </div>
   );

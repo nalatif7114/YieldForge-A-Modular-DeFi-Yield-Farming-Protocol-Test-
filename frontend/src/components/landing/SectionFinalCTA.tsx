@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { ConnectButton } from "@/components/ConnectButton";
 
@@ -23,12 +21,12 @@ export function SectionFinalCTA() {
         </h2>
 
         <p className="text-base sm:text-lg text-[#A1A1AA] leading-relaxed max-w-xl mx-auto font-normal">
-          Deploy institutional liquidity into automated, risk-managed yield strategies with on-chain validator consensus.
+          Deploy capital into non-custodial YFT staking with continuous on-chain rewards.
         </p>
 
         <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
           <Link
-            href="/dashboard"
+            to="/dashboard"
             className="gold-button-primary px-8 py-4 rounded-xl text-base font-bold flex items-center gap-2.5 shadow-[0_4px_30px_rgba(212,175,55,0.3)] hover:shadow-[0_6px_40px_rgba(212,175,55,0.5)] transition-all"
           >
             <span>Launch YieldForge</span>

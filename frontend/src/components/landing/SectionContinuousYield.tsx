@@ -1,32 +1,30 @@
-"use client";
-
 import { motion } from "framer-motion";
-import { Cpu, ShieldAlert, Layers, Zap } from "lucide-react";
+import { Coins, Gift, Layers, Activity } from "lucide-react";
 
 const FEATURES = [
   {
-    icon: Cpu,
-    title: "Automated Strategies",
+    icon: Coins,
+    title: "Non-Custodial Staking",
     description:
-      "Algorithmic auto-compounding across liquidity pools with zero manual overhead or gas inefficiency.",
+      "Stake YFT directly in YieldForgeStaking. Your position stays on-chain and can be withdrawn whenever the contract is not paused.",
   },
   {
-    icon: Zap,
-    title: "Validator Consensus",
+    icon: Gift,
+    title: "Continuous Rewards",
     description:
-      "BFT supermajority proof verification ensuring state root integrity before block finality.",
+      "Rewards accrue per second using rewardRate and periodFinish, and are claimable at any time through getReward().",
+  },
+  {
+    icon: Activity,
+    title: "Transparent Events",
+    description:
+      "Every stake, withdrawal, reward funding, and reward claim emits on-chain events visible in the dashboard.",
   },
   {
     icon: Layers,
-    title: "Composable Vaults",
+    title: "Live Telemetry",
     description:
-      "Modular smart vault architecture allowing custom risk-adjusted allocation models for treasury capital.",
-  },
-  {
-    icon: ShieldAlert,
-    title: "Risk Management",
-    description:
-      "Real-time state telemetry, automated circuit breakers, and multi-sig security constraints.",
+      "The dashboard reads balances, earned rewards, contract state, and indexer health from the configured RPC and API.",
   },
 ];
 
@@ -34,17 +32,17 @@ export function SectionContinuousYield() {
   return (
     <section id="features" className="py-24 px-6 sm:px-10 lg:px-16 border-t border-[rgba(212,175,55,0.08)] bg-[#080808]">
       <div className="max-w-7xl mx-auto space-y-16">
-        
+
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-4">
           <span className="text-xs font-mono text-[#E7C873] uppercase tracking-widest">
             Protocol Engineering
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-[#F4F4F4] tracking-tight">
-            Built for Continuous Yield
+            Built for On-Chain Staking
           </h2>
           <p className="text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-            Engineered to maximize capital utilization through autonomous, risk-managed yield strategies.
+            A focused YFT staking system with continuous rewards and verifiable on-chain state.
           </p>
         </div>
 
@@ -75,7 +73,7 @@ export function SectionContinuousYield() {
 
                 <div className="pt-6 mt-6 border-t border-[rgba(212,175,55,0.06)] flex items-center justify-between text-[10px] font-mono text-[#A1A1AA]">
                   <span>SYSTEM LAYER 0{index + 1}</span>
-                  <span className="text-[#D4AF37]">ACTIVE</span>
+                  <span className="text-[#D4AF37]">ON-CHAIN</span>
                 </div>
               </motion.div>
             );

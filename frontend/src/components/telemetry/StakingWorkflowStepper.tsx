@@ -1,9 +1,12 @@
-"use client";
-
 import { Check } from "lucide-react";
 import { formatTokenAmount } from "@/lib/web3/contracts";
 
-export type WorkflowStepId = "connect" | "approve" | "stake" | "monitor" | "withdraw";
+export type WorkflowStepId =
+  | "connect"
+  | "approve"
+  | "stake"
+  | "accrue"
+  | "claim";
 
 type StepStatus = "complete" | "active" | "pending";
 
@@ -11,9 +14,12 @@ interface StakingWorkflowStepperProps {
   isConnected: boolean;
   hasAllowance: boolean;
   stakedBalance: bigint;
+  earned: bigint;
+  rewardRate: bigint;
+  periodFinish: bigint;
   paused: boolean;
   contractAvailable: boolean;
-  mode: "stake" | "withdraw";
+  mode: "stake" | "withdraw" | "claim";
   onSelectStep: (stepId: WorkflowStepId) => void;
 }
 
@@ -21,8 +27,8 @@ const STEPS: Array<{ id: WorkflowStepId; label: string }> = [
   { id: "connect", label: "Connect Wallet" },
   { id: "approve", label: "Approve YFT" },
   { id: "stake", label: "Stake YFT" },
-  { id: "monitor", label: "Monitor Position" },
-  { id: "withdraw", label: "Withdraw YFT" },
+  { id: "accrue", label: "Accrue Rewards" },
+  { id: "claim", label: "Claim / Withdraw" },
 ];
 
 function stepClasses(status: StepStatus): string {
@@ -55,11 +61,17 @@ export function StakingWorkflowStepper({
   isConnected,
   hasAllowance,
   stakedBalance,
+  earned,
+  rewardRate,
+  periodFinish,
   paused,
   contractAvailable,
   mode,
   onSelectStep,
 }: StakingWorkflowStepperProps) {
+  const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
+  const rewardPeriodActive = periodFinish > nowSeconds && !paused;
+
   const statuses: Record<WorkflowStepId, StepStatus> = {
     connect: isConnected ? "complete" : "active",
     approve: !isConnected ? "pending" : hasAllowance ? "complete" : "active",
@@ -69,20 +81,40 @@ export function StakingWorkflowStepper({
         : stakedBalance > 0n
           ? "complete"
           : "active",
-    monitor: stakedBalance > 0n ? "active" : "pending",
-    withdraw: stakedBalance > 0n && mode === "withdraw" ? "active" : "pending",
+    accrue:
+      stakedBalance > 0n
+        ? earned > 0n
+          ? "complete"
+          : "active"
+        : "pending",
+    claim:
+      stakedBalance > 0n || earned > 0n
+        ? mode === "claim" || mode === "withdraw"
+          ? "active"
+          : "pending"
+        : "pending",
   };
 
   const descriptions: Record<WorkflowStepId, string> = {
     connect: isConnected ? "Wallet connected" : "Connect a Web3 wallet",
     approve: hasAllowance ? "Allowance set" : "Approve staking contract",
     stake: stakedBalance > 0n ? "Position opened" : "Deposit YFT",
-    monitor:
+    accrue:
       stakedBalance > 0n
-        ? `${formatTokenAmount(stakedBalance)} YFT staked`
-        : "No active position",
-    withdraw:
-      stakedBalance > 0n ? "Withdraw anytime" : "Nothing to withdraw",
+        ? earned > 0n
+          ? `${formatTokenAmount(earned, 4)} YFT earned`
+          : rewardPeriodActive
+            ? rewardRate > 0n
+              ? "Rewards accruing"
+              : "Awaiting reward rate"
+            : "Reward period inactive"
+        : "Stake YFT to start accruing",
+    claim:
+      earned > 0n
+        ? `${formatTokenAmount(earned, 4)} YFT claimable`
+        : stakedBalance > 0n
+          ? "Withdraw or claim rewards"
+          : "Nothing to claim",
   };
 
   const contractLabel = !contractAvailable
@@ -148,7 +180,8 @@ export function StakingWorkflowStepper({
       </ol>
 
       <p className="text-[10px] font-mono text-[#A1A1AA] leading-relaxed">
-        Steps are derived from live reads: wallet connection, YFT allowance, staked balance, and the contract&apos;s paused state.
+        Steps are derived from live reads: wallet connection, YFT allowance, staked
+        balance, earned rewards, reward period, and the contract&apos;s paused state.
       </p>
     </div>
   );

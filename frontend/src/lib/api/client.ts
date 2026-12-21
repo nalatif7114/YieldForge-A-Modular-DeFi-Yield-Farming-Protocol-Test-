@@ -6,11 +6,11 @@ export interface ApiResult<T> {
 }
 
 /**
- * Same-origin default that Next.js proxies to the Laravel backend.
- * Override with NEXT_PUBLIC_API_URL if the API is hosted elsewhere.
+ * Backend API base URL. Defaults to the local Laravel API; override with
+ * VITE_API_URL when the API is hosted elsewhere.
  */
 export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "/api/backend/v1"
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1"
 ).replace(/\/$/, "");
 
 /**

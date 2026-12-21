@@ -1,38 +1,36 @@
-"use client";
-
 import { motion } from "framer-motion";
-import { ShieldCheck, Clock, FileCheck, Eye, KeyRound } from "lucide-react";
+import { ShieldCheck, Lock, Eye, FileCode2, PauseCircle } from "lucide-react";
 
 const SECURITY_ITEMS = [
   {
+    icon: Lock,
+    title: "Non-Custodial Design",
+    description:
+      "Staked YFT is held by YieldForgeStaking and can only be withdrawn by the depositor through withdraw(amount).",
+  },
+  {
+    icon: PauseCircle,
+    title: "Pausable Safety Controls",
+    description:
+      "The contract owner can pause stake, withdraw, and claim operations during emergencies, emitting Paused and Unpaused events.",
+  },
+  {
     icon: ShieldCheck,
-    title: "OpenZeppelin Standards",
+    title: "Reentrancy Guards",
     description:
-      "Vault and contract implementations inherit battle-tested OpenZeppelin security contracts.",
-  },
-  {
-    icon: Clock,
-    title: "48-Hour Timelock",
-    description:
-      "Critical protocol parameter updates require a mandatory 48-hour timelock delay for governance inspection.",
-  },
-  {
-    icon: FileCheck,
-    title: "Audits & Verification",
-    description:
-      "All smart contracts undergo rigorous formal verification and third-party security audits.",
-  },
-  {
-    icon: KeyRound,
-    title: "Permissionless & Non-Custodial",
-    description:
-      "Users retain full cryptographic custody of assets with instant withdrawal capabilities.",
+      "State-changing staking functions use reentrancy protection so external calls cannot re-enter the contract mid-operation.",
   },
   {
     icon: Eye,
     title: "Transparent Execution",
     description:
-      "On-chain transactions and validator consensus state proofs are 100% publicly observable.",
+      "Every stake, withdrawal, reward funding, and reward claim emits a public on-chain event observable by anyone.",
+  },
+  {
+    icon: FileCode2,
+    title: "Verified ABIs",
+    description:
+      "Frontend contract artifacts are generated directly from the compiled Solidity contracts, keeping reads and writes in sync.",
   },
 ];
 
@@ -40,17 +38,17 @@ export function SectionSecurity() {
   return (
     <section id="security" className="py-24 px-6 sm:px-10 lg:px-16 border-t border-[rgba(212,175,55,0.08)] bg-[#080808]">
       <div className="max-w-7xl mx-auto space-y-16">
-        
+
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-4">
           <span className="text-xs font-mono text-[#E7C873] uppercase tracking-widest">
             Capital Protection
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-[#F4F4F4] tracking-tight">
-            Institutional-grade Security
+            Protocol Safety Controls
           </h2>
           <p className="text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-            Multi-layered security architecture ensuring capital protection and verifiable code integrity.
+            On-chain safeguards and transparent execution for YFT staking.
           </p>
         </div>
 

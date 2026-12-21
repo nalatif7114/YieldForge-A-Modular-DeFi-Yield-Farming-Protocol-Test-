@@ -1,5 +1,3 @@
-"use client";
-
 import { useWallet } from "@/hooks/useWallet";
 
 function truncateAddress(address: string): string {

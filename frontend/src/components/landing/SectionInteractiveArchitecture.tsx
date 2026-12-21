@@ -1,84 +1,82 @@
-"use client";
-
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck, Vault, Cpu, GitMerge, Gift } from "lucide-react";
+import { Coins, Vault, Gift, Activity, ShieldCheck } from "lucide-react";
 
 const ARCH_COMPONENTS = [
   {
-    id: "validator",
-    name: "Validator Network",
-    icon: ShieldCheck,
-    tagline: "BFT Consensus & State Proof Verification",
+    id: "token",
+    name: "YFT Token",
+    icon: Coins,
+    tagline: "YieldForgeToken ERC-20",
     stats: [
-      { label: "Active Nodes", value: "8 Endpoints" },
-      { label: "Consensus Model", value: "BFT Supermajority" },
-      { label: "Proof Latency", value: "120ms" },
-      { label: "Fault Tolerance", value: "33% Byzantine" },
+      { label: "Token Symbol", value: "YFT" },
+      { label: "Decimals", value: "18" },
+      { label: "Standard", value: "ERC-20" },
+      { label: "Mint / Burn", value: "Owner-Controlled" },
     ],
     description:
-      "A distributed network of 8 validator endpoints executing real-time proof validation and block state root signatures before state commitment.",
+      "YieldForgeToken is the ERC-20 asset staked in YieldForgeStaking. It supports standard transfers, allowances, minting, burning, and pausable transfers.",
   },
   {
-    id: "vault",
-    name: "Smart Vaults",
+    id: "staking",
+    name: "Staking Contract",
     icon: Vault,
-    tagline: "ERC-4626 Tokenized Yield Storage",
+    tagline: "Non-Custodial YFT Staking",
     stats: [
-      { label: "Vault Standard", value: "ERC-4626" },
-      { label: "Deposit Fee", value: "0.00%" },
-      { label: "Withdrawal Delay", value: "Instant / Zero Timelock" },
-      { label: "Audited By", value: "OpenZeppelin" },
+      { label: "Deposit", value: "stake(amount)" },
+      { label: "Withdrawal", value: "withdraw(amount)" },
+      { label: "Position Read", value: "balanceOf(address)" },
+      { label: "Emergency Control", value: "Pausable" },
     ],
     description:
-      "Institutional-grade vault architecture supporting automated yield token minting, asset custody, and multi-collateral backing.",
-  },
-  {
-    id: "strategy",
-    name: "Strategy Engine",
-    icon: Cpu,
-    tagline: "Autonomous Yield Routing & Rebalancing",
-    stats: [
-      { label: "Execution Loop", value: "15-minute Auto-compound" },
-      { label: "Slippage Max", value: "0.10%" },
-      { label: "Max TVL / Pool", value: "$50.0M" },
-      { label: "Gas Optimization", value: "Batched Proofs" },
-    ],
-    description:
-      "Algorithmic execution engine continuously scanning liquidity pools to optimize risk-adjusted APY without manual intervention.",
-  },
-  {
-    id: "bridge",
-    name: "Cross-Chain Bridge",
-    icon: GitMerge,
-    tagline: "Zero-Knowledge Asset Teleportation",
-    stats: [
-      { label: "Supported Chains", value: "Ethereum, Sepolia, Arbitrum" },
-      { label: "Verification", value: "ZK-SNARK Proofs" },
-      { label: "Relay Time", value: "< 45 Seconds" },
-      { label: "Security Layer", value: "Multi-Sig Timelock" },
-    ],
-    description:
-      "Trustless cross-chain liquidity relaying enabling seamless asset routing across Layer-1 and Layer-2 execution environments.",
+      "YieldForgeStaking holds staked YFT and tracks each depositor's position. Stake and withdraw operations are guarded against reentrancy and can be paused by the owner.",
   },
   {
     id: "rewards",
-    name: "Reward Collector",
+    name: "Reward Distribution",
     icon: Gift,
-    tagline: "Automated Yield Harvesting & Distribution",
+    tagline: "Continuous On-Chain Rewards",
     stats: [
-      { label: "Reward Token", value: "EMERALD / YFT" },
-      { label: "Distribution Cycle", value: "Continuous Epoch" },
-      { label: "Auto-Reinvest", value: "Enabled 100%" },
-      { label: "Fee Cut", value: "0.00% Protocols" },
+      { label: "Reward Token", value: "YFT" },
+      { label: "Accrual Model", value: "Per-Second" },
+      { label: "Reward Read", value: "earned(address)" },
+      { label: "Claim", value: "getReward()" },
     ],
     description:
-      "Harvesting module extracting secondary protocol incentives and automatically compounding them back into primary vault shares.",
+      "Rewards accrue continuously based on rewardRate and periodFinish. Funding emits RewardAdded and each claim emits RewardPaid for transparent on-chain accounting.",
+  },
+  {
+    id: "telemetry",
+    name: "Dashboard Telemetry",
+    icon: Activity,
+    tagline: "Live Contract & Indexer Reads",
+    stats: [
+      { label: "Contract State", value: "RPC Read" },
+      { label: "Event Stream", value: "Indexer / RPC" },
+      { label: "Activity Feed", value: "On-Chain Events" },
+      { label: "Health Checks", value: "RPC + API" },
+    ],
+    description:
+      "The dashboard reads live balances, staked totals, accrued rewards, contract pause state, and events directly from the configured RPC and YieldForge backend API.",
+  },
+  {
+    id: "safety",
+    name: "Safety Controls",
+    icon: ShieldCheck,
+    tagline: "Pause & Reentrancy Guards",
+    stats: [
+      { label: "Pause Mechanism", value: "Paused / Unpaused" },
+      { label: "Reentrancy", value: "nonReentrant" },
+      { label: "Ownership", value: "Ownable" },
+      { label: "Visibility", value: "Public Events" },
+    ],
+    description:
+      "State-changing staking functions are protected by reentrancy guards and pause controls, with every administrative and user action observable on-chain.",
   },
 ];
 
 export function SectionInteractiveArchitecture() {
-  const [selectedId, setSelectedId] = useState("validator");
+  const [selectedId, setSelectedId] = useState("token");
 
   const activeComp =
     ARCH_COMPONENTS.find((c) => c.id === selectedId) || ARCH_COMPONENTS[0];
@@ -86,7 +84,7 @@ export function SectionInteractiveArchitecture() {
   return (
     <section id="architecture" className="py-24 px-6 sm:px-10 lg:px-16 border-t border-[rgba(212,175,55,0.08)] bg-[#080808]">
       <div className="max-w-7xl mx-auto space-y-16">
-        
+
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-4">
           <span className="text-xs font-mono text-[#E7C873] uppercase tracking-widest">
@@ -96,7 +94,7 @@ export function SectionInteractiveArchitecture() {
             Interactive Architecture
           </h2>
           <p className="text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-            Inspect the core components powering YieldForge's institutional infrastructure.
+            Inspect the contracts and live data sources powering YieldForge.
           </p>
         </div>
 

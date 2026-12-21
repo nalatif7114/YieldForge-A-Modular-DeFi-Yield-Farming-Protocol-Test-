@@ -1,17 +1,7 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, ShieldCheck, Code2, Lock } from "lucide-react";
-
-const GoldConsensusCanvas = dynamic(
-  () =>
-    import("@/components/3d/GoldConsensusCanvas").then(
-      (mod) => mod.GoldConsensusCanvas
-    ),
-  { ssr: false }
-);
+import { GoldConsensusCanvas } from "@/components/3d/GoldConsensusCanvas";
 
 export function InstitutionalHero() {
   return (
@@ -40,14 +30,14 @@ export function InstitutionalHero() {
 
           {/* Subtitle */}
           <p className="text-base sm:text-lg text-[#A1A1AA] leading-relaxed max-w-xl font-normal">
-            YieldForge is a modular on-chain infrastructure for automated yield generation,
-            validator coordination, and institutional-grade capital efficiency.
+            YieldForge is a non-custodial staking protocol for YFT: stake tokens,
+            accrue continuous on-chain rewards, and claim them directly from your wallet.
           </p>
 
           {/* Buttons */}
           <div className="pt-2 flex flex-wrap items-center gap-4">
             <Link
-              href="/dashboard"
+              to="/dashboard"
               className="gold-button-primary px-6 py-3 rounded-xl text-sm font-semibold flex items-center gap-2"
             >
               <span>Launch App</span>

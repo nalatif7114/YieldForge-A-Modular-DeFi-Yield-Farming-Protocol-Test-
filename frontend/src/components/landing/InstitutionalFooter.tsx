@@ -1,6 +1,3 @@
-"use client";
-
-import Link from "next/link";
 import { Code2, Globe, MessageSquare, BookOpen } from "lucide-react";
 
 export function InstitutionalFooter() {

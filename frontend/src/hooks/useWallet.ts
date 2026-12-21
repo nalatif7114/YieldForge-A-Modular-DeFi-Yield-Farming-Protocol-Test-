@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, useEffect, useCallback } from "react";
 import {
   connectWallet,
@@ -10,6 +8,7 @@ import {
 } from "@/lib/web3/wallet";
 import { CHAIN_ID } from "@/lib/web3/client";
 import { useProtocolStore } from "@/store/useProtocolStore";
+import { getErrorMessage } from "@/lib/web3/errors";
 
 export interface UseWalletReturn {
   account: string | null;
@@ -24,12 +23,14 @@ export interface UseWalletReturn {
 }
 
 export function useWallet(): UseWalletReturn {
-  const [account, setAccount] = useState<string | null>(null);
-  const [chainId, setChainId] = useState<number>(0);
+  const account = useProtocolStore((state) => state.account);
+  const chainId = useProtocolStore((state) => state.chainId);
+  const setAccount = useProtocolStore((state) => state.setAccount);
+  const setChainId = useProtocolStore((state) => state.setChainId);
+  const setWalletConnected = useProtocolStore((state) => state.setWalletConnected);
+
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-
-  const { setWalletConnected } = useProtocolStore();
 
   const isConnected = Boolean(account);
   const isCorrectNetwork = chainId === CHAIN_ID;
@@ -50,13 +51,13 @@ export function useWallet(): UseWalletReturn {
 
       const currentChainId = await getWalletChainId();
       setChainId(currentChainId);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error checking wallet connection:", err);
     }
-  }, [setWalletConnected]);
+  }, [setAccount, setChainId, setWalletConnected]);
 
   useEffect(() => {
-    checkConnection();
+    void checkConnection();
 
     if (hasWalletProvider() && window.ethereum) {
       const handleAccountsChanged = (accounts: string[]) => {
@@ -83,7 +84,7 @@ export function useWallet(): UseWalletReturn {
         }
       };
     }
-  }, [checkConnection, setWalletConnected]);
+  }, [checkConnection, setAccount, setChainId, setWalletConnected]);
 
   const connect = async () => {
     setIsConnecting(true);
@@ -97,8 +98,8 @@ export function useWallet(): UseWalletReturn {
       }
       const currentChainId = await getWalletChainId();
       setChainId(currentChainId);
-    } catch (err: any) {
-      setError(err.message || "Failed to connect wallet");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to connect wallet"));
     } finally {
       setIsConnecting(false);
     }
@@ -113,8 +114,8 @@ export function useWallet(): UseWalletReturn {
     try {
       await switchNetwork(CHAIN_ID);
       setChainId(CHAIN_ID);
-    } catch (err: any) {
-      setError(err.message || "Failed to switch network");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to switch network"));
     }
   };
 

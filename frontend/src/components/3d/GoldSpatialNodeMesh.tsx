@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -7,17 +5,17 @@ import { useProtocolStore } from "@/store/useProtocolStore";
 import { useConsensusEngine } from "@/hooks/useConsensusEngine";
 
 /**
- * 8-Node Institutional Validator Topology (Gold Luxury Theme)
+ * 8-Node Decorative Network Topology (Gold Luxury Theme)
  */
 const GOLD_TOPOLOGY: Record<number, THREE.Vector3> = {
-  1: new THREE.Vector3(0.0, 2.8, -0.6),    // Apex Validator
+  1: new THREE.Vector3(0.0, 2.8, -0.6),    // Apex Node
   2: new THREE.Vector3(-3.2, 1.5, 0.4),   // North-West Relay
   3: new THREE.Vector3(3.2, 1.5, -0.5),    // North-East Relay
-  4: new THREE.Vector3(-4.0, -0.3, 0.5),   // Primary Vault Node
+  4: new THREE.Vector3(-4.0, -0.3, 0.5),   // Primary Node
   5: new THREE.Vector3(4.0, -0.3, -0.4),   // Settlement Endpoint
   6: new THREE.Vector3(-3.0, -2.2, 0.2),   // South-West Relay
   7: new THREE.Vector3(3.0, -2.2, -0.7),   // South-East Relay
-  8: new THREE.Vector3(0.0, -3.0, -0.8),   // Anchor Validator
+  8: new THREE.Vector3(0.0, -3.0, -0.8),   // Anchor Node
 };
 
 const GOLD_CONNECTIONS = [
@@ -59,7 +57,7 @@ export function GoldSpatialNodeMesh() {
     return geo;
   }, []);
 
-  const validatorNodes = useMemo(() => {
+  const topologyNodes = useMemo(() => {
     return Object.entries(GOLD_TOPOLOGY).map(([idStr, basePos]) => ({
       id: Number(idStr),
       basePos,
@@ -90,7 +88,7 @@ export function GoldSpatialNodeMesh() {
     // 2. Slow Micro Floating Nodes (< 1px)
     if (nodesGroupRef.current) {
       nodesGroupRef.current.children.forEach((groupChild, i) => {
-        const node = validatorNodes[i];
+        const node = topologyNodes[i];
         if (node) {
           const microY = Math.sin(t * 0.4 + node.id * 0.8) * 0.015;
           const microX = Math.cos(t * 0.3 + node.id * 0.6) * 0.01;
@@ -192,9 +190,9 @@ export function GoldSpatialNodeMesh() {
         />
       </mesh>
 
-      {/* Institutional Hardware Validator Endpoints */}
+      {/* Decorative Node Endpoints */}
       <group ref={nodesGroupRef}>
-        {validatorNodes.map((node) => {
+        {topologyNodes.map((node) => {
           const isValidating = activeNodes.includes(node.id);
           const isFinalized = state === "CONSENSUS_REACHED" || state === "STATE_COMMITTED";
 

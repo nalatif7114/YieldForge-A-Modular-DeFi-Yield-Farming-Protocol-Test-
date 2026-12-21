@@ -31,7 +31,6 @@ contract YieldForgeSmokeTest is Test {
     }
 
     function test_Smoke_DepositStakeWarpWithdraw() public {
-        // Approve and stake YFT into the staking contract.
         vm.startPrank(user);
         token.approve(address(staking), STAKE_AMOUNT);
         staking.stake(STAKE_AMOUNT);
@@ -42,10 +41,8 @@ contract YieldForgeSmokeTest is Test {
         assertEq(token.balanceOf(user), INITIAL_MINT - STAKE_AMOUNT, "user wallet after stake");
         assertEq(token.balanceOf(address(staking)), STAKE_AMOUNT, "staking contract token balance");
 
-        // Simulate time passing before withdrawal.
         vm.warp(block.timestamp + 7 days);
 
-        // Withdraw part of the staked balance after the warp.
         vm.prank(user);
         staking.withdraw(WITHDRAW_AMOUNT);
 
@@ -55,7 +52,6 @@ contract YieldForgeSmokeTest is Test {
         assertEq(token.balanceOf(address(staking)), remainingStaked, "contract token balance after partial withdraw");
         assertEq(token.balanceOf(user), INITIAL_MINT - remainingStaked, "user wallet after partial withdraw");
 
-        // Withdraw the remaining balance to close the cycle.
         vm.prank(user);
         staking.withdraw(remainingStaked);
 

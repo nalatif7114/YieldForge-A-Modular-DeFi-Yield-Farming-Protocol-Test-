@@ -30,18 +30,16 @@ graph TD
 
 ##  Technology Stack
 
-- **Smart Contracts**: Solidity ^0.8.20, Ethers.js, Hardhat (Ethereum Sepolia Testnet)
+- **Smart Contracts**: Solidity 0.8.24, Foundry, Hardhat, Ethers.js, OpenZeppelin Contracts 5.6.1 (Ethereum Sepolia Testnet)
 - **Backend Core**: PHP 8.2+, Laravel 11 framework, SQLite/PostgreSQL, Redis
 - **Security & Gateway**: JWT (HS256), SIWE (EIP-4361 / EIP-191), HMAC-SHA256 Signatures, Argon2id
-- **Testing**: PHPUnit (104 Unit & Feature Tests, 553 Assertions)
-- **Frontend**: Next.js 14, React, TailwindCSS, Viem / Wagmi
+- **Testing**: PHPUnit (104 Unit & Feature Tests, 553 Assertions), Foundry (smoke, fuzz, stateful invariants), Hardhat (27 tests)
+- **Frontend**: React, Vite, TypeScript, TailwindCSS, Viem / Wagmi
 
 ---
 
-##  Project Directory Structure.
-=======
-##  Core Features & Modules
->>>>>>> 79e0914d (docs: add enterprise architecture and technical documentation suite)
+## ✨ Core Features & Modules
+ main
 
 - **Phase B1 (Foundation)**: Deployed ERC20 YieldForge Token (`YF`) and YieldForgeStaking contracts on Sepolia testnet.
 - **Phase B2 (Blockchain Adapter)**: JSON-RPC `eth_getLogs` client, Keccak-256 topic signature codec, log decoding DTOs.
@@ -96,7 +94,43 @@ Result: **104 passed, 553 assertions**.
 
 ---
 
-##  Complete Technical Documentation Suite (`docs/`)
+## 🧪 Smart Contracts Testing (Foundry + Hardhat)
+
+Smart contract sources live in `contracts/contracts/`. Foundry and Hardhat run side by side from the `contracts/` directory.
+
+### Toolchain
+- Solidity compiler: `0.8.24`
+- Optimizer: enabled, `runs = 200`
+- EVM target: `paris`
+- OpenZeppelin Contracts: `5.6.1` from `contracts/node_modules/@openzeppelin/contracts`
+- Foundry output/cache: `out/` and `cache_forge/`
+- Foundry tests: `test/foundry/`
+- Hardhat tests: `test/` (27 existing tests)
+
+### Commands
+```bash
+cd contracts
+
+forge build
+forge test
+forge test --fuzz-runs 1000
+forge test --match-path test/foundry/YieldForgeInvariant.t.sol
+npx hardhat test
+```
+
+### Foundry Coverage
+| File | Coverage |
+| --- | --- |
+| `test/foundry/YieldForgeSmoke.t.sol` | End-to-end smoke cycle: `stake -> warp -> withdraw`, including balance and `totalStaked` checks. |
+| `test/foundry/YieldForgeFuzz.t.sol` | 5 fuzz tests: stake/partial withdraw, multi-user stake/withdraw, invalid stake/withdraw revert guards, pause/unpause behavior, and token mint/burn. |
+| `test/foundry/YieldForgeInvariant.t.sol` | 4 stateful invariants across 5 actors: `totalStaked == sum(balances)`, contract solvency, ghost accounting consistency, and `totalSupply >= totalStaked`. |
+| `test/foundry/YieldForgeRewards.t.sol` | Continuous staking rewards using the Synthetix-style `rewardPerToken` pattern: proportional multi-user rewards, `getReward`, reward funding guards, and reward duration updates. |
+
+The current contract scope is `YieldForgeToken` (ERC-20) and `YieldForgeStaking` (`stake`, `withdraw`, `pause`, `unpause`, and continuous staking rewards via `rewardPerToken`). No ERC-4626 vault is implemented yet.
+
+---
+
+## 📚 Complete Technical Documentation Suite (`docs/`)
 
 - [**Architecture Documentation**](docs/architecture.md): CQRS, Event Sourcing, Projection Engine & Layer Breakdown.
 - [**Blockchain Adapter Guide**](docs/blockchain.md): Smart contracts, JSON-RPC, Keccak-256 topic codec, event decoding.

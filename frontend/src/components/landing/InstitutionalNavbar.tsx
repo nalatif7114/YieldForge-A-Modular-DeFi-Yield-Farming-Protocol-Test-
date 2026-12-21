@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { ConnectButton } from "@/components/ConnectButton";
 
@@ -16,7 +14,7 @@ export function InstitutionalNavbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 h-16 px-6 sm:px-10 lg:px-16 flex items-center justify-between backdrop-blur-xl bg-[#080808]/80 border-b border-[rgba(212,175,55,0.08)]">
       {/* ── Left: Brand Mark ── */}
-      <Link href="/" className="flex items-center gap-3 group">
+      <Link to="/" className="flex items-center gap-3 group">
         <div className="w-8 h-8 rounded-lg bg-[#161616] border border-[rgba(212,175,55,0.2)] flex items-center justify-center group-hover:border-[#D4AF37] transition-colors">
           <span className="font-mono text-xs font-bold text-[#D4AF37]">YF</span>
         </div>
@@ -46,7 +44,7 @@ export function InstitutionalNavbar() {
       {/* ── Right: Launch App + Connect Wallet ── */}
       <div className="flex items-center gap-3">
         <Link
-          href="/dashboard"
+          to="/dashboard"
           className="gold-button-primary px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5"
         >
           <span>Launch App</span>
